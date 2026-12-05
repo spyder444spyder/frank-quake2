@@ -7,24 +7,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout frank-quake2
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Checkout Pico SDK 2.1.1
+        uses: actions/checkout@v4
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 2.1.1
+          submodules: recursive
+          path: pico-sdk
 
       - name: Install ARM toolchain and build tools
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential git python3
 
-      - name: Clone Pico SDK 2.1.1
-        run: |
-          git clone --depth 1 --branch 2.1.1 "https://github.com" "$HOME/pico-sdk"
-          cd "$HOME/pico-sdk" && git submodule update --init
-
       - name: Build firmware (M2 + HDMI Audio + PSRAM 126 MHz)
         run: |
-          export PICO_SDK_PATH="$HOME/pico-sdk"
+          export PICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
           mkdir -p build && cd build
           cmake .. -DPICO_BOARD=pico2 -DBOARD=M2 -DAUDIO_TYPE=HDMI -DPSRAM_MAX_FREQ_MHZ=133 -DPSRAM_SPEED=126
           make -j$(nproc)
@@ -34,3 +37,4 @@ jobs:
         with:
           name: frank-quake2-m2-hdmi
           path: build/*.uf2
+          
