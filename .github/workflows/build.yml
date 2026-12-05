@@ -20,21 +20,20 @@ jobs:
           submodules: recursive
           path: pico-sdk
 
-      - name: Install ARM toolchain and build tools
+      - name: Install ARM toolchain and C++ build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential git python3
+          sudo apt-get install -y cmake g++ gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential git python3
 
       - name: Build firmware (M2 + HDMI Audio + PSRAM 126 MHz)
         run: |
           export PICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
-          mkdir -p build && cd build
-          cmake .. -DPICO_BOARD=pico2 -DBOARD=M2 -DAUDIO_TYPE=HDMI -DPSRAM_MAX_FREQ_MHZ=133 -DPSRAM_SPEED=126
-          make -j$(nproc)
+          chmod +x build.sh
+          AUDIO=HDMI PSRAM_SPEED=126 ./build.sh
 
       - name: Upload UF2 artifact
         uses: actions/upload-artifact@v4
         with:
           name: frank-quake2-m2-hdmi
-          path: build/*.uf2
+          path: build/*.uf
           
